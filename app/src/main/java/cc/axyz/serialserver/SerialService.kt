@@ -36,6 +36,7 @@ import android.content.IntentFilter
 import android.graphics.drawable.Icon
 import android.hardware.usb.UsbManager
 import android.os.Build
+import android.content.pm.ServiceInfo
 import android.os.IBinder
 import android.os.PowerManager
 import android.os.PowerManager.WakeLock
@@ -49,21 +50,21 @@ class SerialService : Service() {
     var toast: Toast? = null
 
     private var init = false
-    private val notificationId = "串口服务"
-    private val notificationName = "串口服务通知"
+    private val notificationId = "????"
+    private val notificationName = "??????"
     private var notificationManager: NotificationManager? = null
     private var wakeLock: WakeLock? = null
     private var broadcastReceiver: BroadcastReceiver? = null
-    private var notificationMessage: String = "运行中..."
+    private var notificationMessage: String = "???..."
     val TAG: String = "SerialService"
 
     private fun getNotification(ticker: String, main: Boolean): Notification {
         val builder: Notification.Builder = Notification.Builder(this)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle("串口服务")
+            .setContentTitle("????")
             .setContentText(ticker)
             .setTicker(ticker)
-        //设置Notification的ChannelID,否则不能正常显示
+        //??Notification?ChannelID,????????
         builder.setChannelId(notificationId)
         if (main) {
             run {
@@ -79,7 +80,7 @@ class SerialService : Service() {
                     )
                     val lockAction = Notification.Action.Builder(
                         Icon.createWithResource(this, R.mipmap.ic_launcher),
-                        "锁定",
+                        "??",
                         intent
                     ).build()
                     builder.addAction(lockAction)
@@ -93,7 +94,7 @@ class SerialService : Service() {
                     )
                     val unlockAction = Notification.Action.Builder(
                         Icon.createWithResource(this, R.mipmap.ic_launcher),
-                        "解锁",
+                        "??",
                         intent
                     ).build()
                     builder.addAction(unlockAction)
@@ -111,13 +112,13 @@ class SerialService : Service() {
                 )
                 val exitAction = Notification.Action.Builder(
                     Icon.createWithResource(this, R.mipmap.ic_launcher),
-                    "退出",
+                    "??",
                     intent
                 ).build()
                 builder.addAction(exitAction)
             }
         }
-        // notification点击打开Activity
+        // notification????Activity
         val intent = Intent(this, MainActivity::class.java)
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
         builder.setContentIntent(PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
@@ -170,7 +171,7 @@ class SerialService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         notificationManager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-        //创建NotificationChannel
+        //??NotificationChannel
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 notificationId,
@@ -185,7 +186,7 @@ class SerialService : Service() {
             defaultMessage = getString(R.string.usb_device_connected)
         }
         notificationMessage = intent?.getStringExtra("message") ?: defaultMessage
-        startForeground(1, getNotification(notificationMessage, true))
+        startForeground(1, getNotification(notificationMessage, true), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
         if (!init) {
             init = true
             Thread {
@@ -193,7 +194,7 @@ class SerialService : Service() {
                 while (true) {
                     rfc2217Start(-1, 2217, 2)
                     notificationMessage = getString(R.string.service_rebooting)
-                    startForeground(1, getNotification(notificationMessage, true))
+                    startForeground(1, getNotification(notificationMessage, true), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
                     Thread.sleep(1000)
                 }
             }.start()
@@ -210,21 +211,21 @@ class SerialService : Service() {
         return null
     }
 
-    // 1. 创建BroadcastReceiver
+    // 1. ??BroadcastReceiver
     private val usbDetachedReceiver: BroadcastReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             toast?.cancel()
             val action = intent.action
             if (UsbManager.ACTION_USB_DEVICE_DETACHED == action) {
-                // USB设备被拔出，执行相应操作
-                // 这里可以根据需要处理设备拔出的逻辑
-                toast = Toast.makeText(context, "USB设备已拔出", Toast.LENGTH_SHORT)
+                // USB?????,??????
+                // ?????????????????
+                toast = Toast.makeText(context, "USB?????", Toast.LENGTH_SHORT)
                 toast?.show()
             }
             if (UsbManager.ACTION_USB_DEVICE_ATTACHED == action) {
-                // USB设备被拔出，执行相应操作
-                // 这里可以根据需要处理设备拔出的逻辑
-                toast = Toast.makeText(context, "USB设备已插入", Toast.LENGTH_SHORT)
+                // USB?????,??????
+                // ?????????????????
+                toast = Toast.makeText(context, "USB?????", Toast.LENGTH_SHORT)
                 toast?.show()
             }
             if (Serial.INTENT_ACTION_GRANT_USB == action) {
